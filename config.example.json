@@ -6,7 +6,7 @@
   "reconnect_delay_seconds": 8,
   "enable_web_heartbeat": true,
   "task_ids": [],
-  "task_query_interval_seconds": 30,
+  "task_query_interval_seconds": 2,
   "notify_on_task_complete": true,
   "automatic_mining_enabled": false,
   "apply_to_all_accounts": false,

@@ -37,6 +37,22 @@ def test_heartbeat_and_optimistic_claim_cannot_confirm_server_growth():
     assert state.last_sync == 220
 
 
+def test_fast_polling_waits_for_platform_settlement_before_warning():
+    state = ProgressConfirmation()
+    for at in range(100, 190, 2):
+        state.observe(
+            TaskSnapshot(progresses=(TaskProgress("t", "任务", 1, 2, 100),), refreshed_at=at),
+            running=True,
+        )
+        assert "未增长" not in state.label(now=at, interval=2)
+
+    state.observe(
+        TaskSnapshot(progresses=(TaskProgress("t", "任务", 1, 2, 100),), refreshed_at=190),
+        running=True,
+    )
+    assert "未增长" in state.label(now=190, interval=2)
+
+
 def test_dialog_handoff_and_missing_app_fallback(monkeypatch):
     from PySide6.QtCore import QTimer
     from PySide6.QtGui import QDesktopServices

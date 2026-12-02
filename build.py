@@ -4,6 +4,7 @@ import argparse
 import os
 import re
 import shlex
+import ssl
 import subprocess
 import sys
 from pathlib import Path
@@ -201,6 +202,11 @@ def main() -> None:
         "_pytest",
     ]
     common_extra_args = unused_optional_excludes + ["--exclude-module", "apprise"]
+    # The Codex Python runtime loads this distrust list next to ssl.py when
+    # creating an SSL context. In a frozen application, ssl.py is at the bundle root.
+    rejected_cas = Path(ssl.__file__).with_name("codex-rejected-cas.pem")
+    if rejected_cas.is_file():
+        common_extra_args.extend(["--add-data", f"{rejected_cas}{os.pathsep}."])
 
     icon_png = Path("assets/bilibili-tray.png")
     icon_ico = Path("assets/bilibili-tray.ico")

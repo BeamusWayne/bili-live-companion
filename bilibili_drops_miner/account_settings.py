@@ -3,10 +3,15 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass
 from typing import Any
 
-from bilibili_drops_miner.config import DEFAULT_SESSIONS_PER_ROOM
+from bilibili_drops_miner.config import (
+    DEFAULT_DESKTOP_TASK_QUERY_INTERVAL_SECONDS,
+    DEFAULT_SESSIONS_PER_ROOM,
+    MAX_TASK_QUERY_INTERVAL_SECONDS,
+    MIN_TASK_QUERY_INTERVAL_SECONDS,
+)
 
 
-ACCOUNT_SETTINGS_VERSION = 1
+ACCOUNT_SETTINGS_VERSION = 2
 
 
 @dataclass(slots=True)
@@ -14,7 +19,7 @@ class AccountSettings:
     rooms_text: str = ""
     thread_count: int = DEFAULT_SESSIONS_PER_ROOM
     reconnect_delay_seconds: int = 8
-    task_query_interval_seconds: int = 30
+    task_query_interval_seconds: int = DEFAULT_DESKTOP_TASK_QUERY_INTERVAL_SECONDS
     notify_on_task_complete: bool = True
     concurrency_mode: str = "automatic"
 
@@ -36,6 +41,14 @@ class AccountSettings:
         ):
             return None
         try:
+            interval = int(
+                value.get(
+                    "task_query_interval_seconds",
+                    DEFAULT_DESKTOP_TASK_QUERY_INTERVAL_SECONDS,
+                )
+            )
+            if interval == 30 and int(value.get("version", 0) or 0) < 2:
+                interval = DEFAULT_DESKTOP_TASK_QUERY_INTERVAL_SECONDS
             return cls(
                 rooms_text=str(value.get("rooms_text", "")).strip(),
                 thread_count=max(
@@ -47,11 +60,8 @@ class AccountSettings:
                     min(3600, int(value.get("reconnect_delay_seconds", 8))),
                 ),
                 task_query_interval_seconds=max(
-                    10,
-                    min(
-                        3600,
-                        int(value.get("task_query_interval_seconds", 30)),
-                    ),
+                    MIN_TASK_QUERY_INTERVAL_SECONDS,
+                    min(MAX_TASK_QUERY_INTERVAL_SECONDS, interval),
                 ),
                 notify_on_task_complete=bool(
                     value.get("notify_on_task_complete", True)

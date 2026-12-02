@@ -505,6 +505,9 @@ class BilibiliClient:
             },
             retry_on_wbi_miss=True,
         )
+        if self._is_rate_limited_payload(payload):
+            detail = payload.get("message") or payload.get("code")
+            raise ValueError(f"查询任务进度触发限频: {detail}")
         return parse_task_progress_payload(payload)
 
     async def get_mission_reward_info(self, task_id: str) -> MissionRewardInfo:

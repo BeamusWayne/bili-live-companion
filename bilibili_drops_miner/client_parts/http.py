@@ -80,7 +80,7 @@ async def signed_get_json(
         )
         response.raise_for_status()
         payload = response.json()
-        if payload.get("code") == 0:
+        if payload.get("code") == 0 or is_rate_limited_payload(payload):
             return payload
         if retry == 0 and retry_on_wbi_miss:
             clear_wbi_cache()

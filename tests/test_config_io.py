@@ -47,7 +47,7 @@ def test_new_settings_payload_excludes_secrets() -> None:
     assert payload["automatic_mining_enabled"] is True
     assert payload["apply_to_all_accounts"] is True
     assert payload["concurrency_policy_version"] == 2
-    assert payload["settings_schema_version"] == 5
+    assert payload["settings_schema_version"] == 6
     assert "task_ids" not in payload
 
 
@@ -72,6 +72,17 @@ def test_missing_session_count_uses_new_default() -> None:
     assert values.concurrency_mode == "automatic"
     assert values.apply_to_all_accounts is False
     assert values.auto_check_updates is True
+    assert values.task_query_interval_text == "2"
+
+
+def test_legacy_default_task_query_interval_migrates() -> None:
+    values = values_from_config_data(
+        {"settings_schema_version": 5, "task_query_interval_seconds": 30}
+    )
+    assert values.task_query_interval_text == "2"
+
+    payload = build_config_payload(_config(task_query_interval_seconds=30), verbose=False)
+    assert values_from_config_data(payload).task_query_interval_text == "30"
 
 
 def test_legacy_implicit_fixed_mode_migrates_to_automatic() -> None:

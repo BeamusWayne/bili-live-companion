@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
+import ssl
 import sys
 import tempfile
 from zoneinfo import ZoneInfo
@@ -12,6 +13,7 @@ from zoneinfo import ZoneInfo
 def run_desktop_smoke_test() -> int:
     global _smoke_app, _smoke_window
     os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+    import certifi
     from PySide6.QtCore import QTimer
     from PySide6.QtWidgets import QApplication
     from bilibili_drops_miner.credential_store import JsonCredentialStore
@@ -35,6 +37,9 @@ def run_desktop_smoke_test() -> int:
             if ZoneInfo("Asia/Shanghai").key != "Asia/Shanghai":
                 raise RuntimeError("Missing timezone data")
             result["checks"].append("timezone")
+            ssl.create_default_context()
+            ssl.create_default_context(cafile=certifi.where())
+            result["checks"].append("tls")
             store = JsonCredentialStore()
             if sys.platform == "win32":
                 store.set("smoke", "offline-test-credential")

@@ -9,7 +9,7 @@ from dataclasses import dataclass
 
 from bilibili_drops_miner.client import BilibiliClient, TaskProgress
 from bilibili_drops_miner.automatic_mining import all_task_rewards_claimed
-from bilibili_drops_miner.config import MinerConfig
+from bilibili_drops_miner.config import MIN_TASK_QUERY_INTERVAL_SECONDS, MinerConfig
 from bilibili_drops_miner.domain import TaskSnapshot
 from bilibili_drops_miner.notifier import MultiPlatformNotifier
 from bilibili_drops_miner.request_coordinator import (
@@ -117,7 +117,12 @@ class AccountTaskMonitor:
             task_ids = tuple(self.config.task_ids)
             if not task_ids:
                 self._emit(TaskSnapshot())
-                await self._wait_for_next(max(10, self.config.task_query_interval_seconds))
+                await self._wait_for_next(
+                    max(
+                        MIN_TASK_QUERY_INTERVAL_SECONDS,
+                        self.config.task_query_interval_seconds,
+                    )
+                )
                 continue
 
             try:
@@ -159,8 +164,13 @@ class AccountTaskMonitor:
                 LOGGER.warning("账号任务刷新失败: %s", detail)
                 self._emit(TaskSnapshot(error=detail))
 
-            interval = max(10, self.config.task_query_interval_seconds)
-            await self._wait_for_next(max(10, int(interval * random.uniform(0.9, 1.1))))
+            interval = self.config.task_query_interval_seconds
+            await self._wait_for_next(
+                max(
+                    MIN_TASK_QUERY_INTERVAL_SECONDS,
+                    int(interval * random.uniform(0.9, 1.1)),
+                )
+            )
 
     async def claim_rewards(self):
         async with self._claim_lock:

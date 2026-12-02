@@ -6,7 +6,10 @@ from datetime import datetime
 from enum import Enum
 from typing import Any
 
-from bilibili_drops_miner.config import DEFAULT_SESSIONS_PER_ROOM
+from bilibili_drops_miner.config import (
+    DEFAULT_DESKTOP_TASK_QUERY_INTERVAL_SECONDS,
+    DEFAULT_SESSIONS_PER_ROOM,
+)
 from bilibili_drops_miner.progress_confirmation import ProgressConfirmation
 from bilibili_drops_miner.domain import ApplicationState, RuntimeHealth, TaskSnapshot
 from bilibili_drops_miner.gui_parts.cookie_profiles import extract_cookie_uid
@@ -64,7 +67,7 @@ class AccountWorkspace:
     task_ids_text: str = ""
     thread_count: int = DEFAULT_SESSIONS_PER_ROOM
     reconnect_delay_seconds: int = 8
-    task_query_interval_seconds: int = 30
+    task_query_interval_seconds: int = DEFAULT_DESKTOP_TASK_QUERY_INTERVAL_SECONDS
     notify_on_task_complete: bool = True
     concurrency_mode: str = "automatic"
     account_settings_saved: bool = False

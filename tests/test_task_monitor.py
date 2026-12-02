@@ -1,5 +1,8 @@
 import asyncio
 
+import httpx
+
+from bilibili_drops_miner.client import BilibiliClient
 from bilibili_drops_miner.client_parts.models import (
     MissionRewardClaimResult,
     TaskCheckpointProgress,
@@ -7,6 +10,10 @@ from bilibili_drops_miner.client_parts.models import (
 )
 from bilibili_drops_miner.config import MinerConfig
 from bilibili_drops_miner.domain import TaskSnapshot
+from bilibili_drops_miner.request_coordinator import (
+    TASK_API_GROUP,
+    AccountRequestCoordinator,
+)
 from bilibili_drops_miner.task_monitor import AccountTaskMonitor
 
 
@@ -85,6 +92,64 @@ def test_account_monitor_polls_and_notifies_once() -> None:
         assert "奖励：奖励" in body
         assert snapshots[-1].completed_count == 1
         assert client.reward_calls == [["a"]]
+
+    asyncio.run(scenario())
+
+
+def test_account_monitor_uses_two_second_interval(monkeypatch) -> None:
+    async def scenario() -> None:
+        config = MinerConfig("cookie", [1], task_ids=["a"], task_query_interval_seconds=2)
+        config.validate()
+        client = FakeClient()
+        monitor = AccountTaskMonitor(client=client, notifier=FakeNotifier(), config=config)
+        waits = []
+
+        async def record_wait(timeout):
+            waits.append(timeout)
+            if len(waits) == 2:
+                await monitor.stop()
+
+        monkeypatch.setattr(monitor, "_wait_for_next", record_wait)
+        await monitor.run()
+
+        assert client.poll_count == 2
+        assert waits == [2, 2]
+
+    asyncio.run(scenario())
+
+
+def test_rate_limited_progress_enters_cooldown_without_retry(monkeypatch) -> None:
+    async def scenario() -> None:
+        client = BilibiliClient("bili_jct=test")
+        await client.close()
+        requests = []
+
+        def respond(request):
+            requests.append(request.url.path)
+            return httpx.Response(200, json={"code": -509})
+
+        async def sign(params):
+            return params
+
+        coordinator = AccountRequestCoordinator()
+        async with httpx.AsyncClient(transport=httpx.MockTransport(respond)) as http:
+            monkeypatch.setattr(client, "_http", http)
+            monkeypatch.setattr(client, "sign_wbi", sign)
+            monitor = AccountTaskMonitor(
+                client=client,
+                notifier=FakeNotifier(),
+                config=MinerConfig("cookie", [1], task_ids=["a"], task_query_interval_seconds=2),
+                request_coordinator=coordinator,
+            )
+
+            async def stop_after_poll(_timeout):
+                await monitor.stop()
+
+            monkeypatch.setattr(monitor, "_wait_for_next", stop_after_poll)
+            await monitor.run()
+
+        assert requests == ["/x/task/totalv2"]
+        assert coordinator.cooldown_remaining(TASK_API_GROUP) > 0
 
     asyncio.run(scenario())
 

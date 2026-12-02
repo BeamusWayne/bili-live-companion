@@ -36,6 +36,7 @@ from PySide6.QtWidgets import (
 )
 
 from bilibili_drops_miner.config import (
+    DEFAULT_DESKTOP_TASK_QUERY_INTERVAL_SECONDS,
     DEFAULT_SESSIONS_PER_ROOM,
     MAX_RECONNECT_DELAY_SECONDS,
     MAX_SESSIONS_PER_ROOM,
@@ -228,7 +229,9 @@ def build_main_window_layout(
         MIN_RECONNECT_DELAY_SECONDS, MAX_RECONNECT_DELAY_SECONDS, 8
     )
     task_interval_spin = _numeric_input(
-        MIN_TASK_QUERY_INTERVAL_SECONDS, MAX_TASK_QUERY_INTERVAL_SECONDS, 30
+        MIN_TASK_QUERY_INTERVAL_SECONDS,
+        MAX_TASK_QUERY_INTERVAL_SECONDS,
+        DEFAULT_DESKTOP_TASK_QUERY_INTERVAL_SECONDS,
     )
     connection_group, connection_layout = _settings_group(
         "连接参数",

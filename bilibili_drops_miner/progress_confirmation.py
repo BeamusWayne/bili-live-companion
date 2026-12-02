@@ -8,6 +8,7 @@ class ProgressConfirmation:
     last_sync: float = 0
     last_growth: float = 0
     unchanged_polls: int = 0
+    unchanged_since: float | None = None
 
     def observe(self, snapshot, *, running: bool) -> None:
         if snapshot.error or not snapshot.progresses or not getattr(snapshot, "server_confirmed", True):
@@ -25,7 +26,11 @@ class ProgressConfirmation:
         growth = same_tasks and any(v > self.values[k] for k, v in values.items())
         if growth:
             self.last_growth = snapshot.refreshed_at
-        self.unchanged_polls = self.unchanged_polls + 1 if running and same_tasks and not growth else 0
+        if running and same_tasks and not growth and self.unchanged_since is not None:
+            self.unchanged_polls += 1
+        else:
+            self.unchanged_polls = 0
+            self.unchanged_since = snapshot.refreshed_at if running else None
         self.values = values
         self.last_sync = snapshot.refreshed_at
 
@@ -35,7 +40,11 @@ class ProgressConfirmation:
         age = max(0, int(now - self.last_sync))
         if age > max(90, interval * 3):
             return f"平台数据已过期 · {age} 秒未同步"
-        if self.unchanged_polls >= 3:
+        if (
+            self.unchanged_polls >= 3
+            and self.unchanged_since is not None
+            and self.last_sync - self.unchanged_since >= 90
+        ):
             return f"平台进度连续 {self.unchanged_polls} 次未增长 · 同步 {age} 秒前"
         if self.last_growth:
             return f"平台确认进度增长 · {max(0, int(now - self.last_growth))} 秒前"

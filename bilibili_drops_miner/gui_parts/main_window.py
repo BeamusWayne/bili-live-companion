@@ -35,7 +35,11 @@ from bilibili_drops_miner.automatic_mining import (
     claimable_reward_task_ids,
     select_scheduled_task_group,
 )
-from bilibili_drops_miner.config import MinerConfig
+from bilibili_drops_miner.config import (
+    DEFAULT_DESKTOP_TASK_QUERY_INTERVAL_SECONDS,
+    MIN_TASK_QUERY_INTERVAL_SECONDS,
+    MinerConfig,
+)
 from bilibili_drops_miner.credential_store import JsonCredentialStore
 from bilibili_drops_miner.desktop_runtime import SingleInstanceGuard
 from bilibili_drops_miner.domain import ApplicationState, RuntimeHealth, TaskSnapshot
@@ -3007,8 +3011,10 @@ class MinerGUI(QMainWindow):
         try:
             interval = self.task_interval_spin.value()
         except Exception:
-            interval = 30
-        self._task_refresh_timer.start(max(10, interval) * 1000)
+            interval = DEFAULT_DESKTOP_TASK_QUERY_INTERVAL_SECONDS
+        self._task_refresh_timer.start(
+            max(MIN_TASK_QUERY_INTERVAL_SECONDS, interval) * 1000
+        )
 
     def _schedule_live_watch_time_refresh(self) -> None:
         """Deprecated compatibility hook; estimated watch-time polling is off."""

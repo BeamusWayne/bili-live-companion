@@ -7,13 +7,17 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from bilibili_drops_miner.config import DEFAULT_SESSIONS_PER_ROOM, MinerConfig
+from bilibili_drops_miner.config import (
+    DEFAULT_DESKTOP_TASK_QUERY_INTERVAL_SECONDS,
+    DEFAULT_SESSIONS_PER_ROOM,
+    MinerConfig,
+)
 from bilibili_drops_miner.credential_store import CredentialStore
 
 
 APP_SETTINGS_CREDENTIAL_ID = "application-settings"
 CONCURRENCY_POLICY_VERSION = 2
-SETTINGS_SCHEMA_VERSION = 5
+SETTINGS_SCHEMA_VERSION = 6
 
 
 @dataclass(slots=True)
@@ -50,13 +54,21 @@ def values_from_config_data(data: dict[str, Any]) -> GuiConfigValues:
         # the user never made a policy choice. Migrate that implicit default
         # once; fixed mode explicitly saved by this version remains fixed.
         concurrency_mode = "automatic"
+    interval = str(
+        data.get(
+            "task_query_interval_seconds",
+            DEFAULT_DESKTOP_TASK_QUERY_INTERVAL_SECONDS,
+        )
+    )
+    if interval == "30" and int(data.get("settings_schema_version", 0) or 0) < 6:
+        interval = str(DEFAULT_DESKTOP_TASK_QUERY_INTERVAL_SECONDS)
     return GuiConfigValues(
         cookie=str(data.get("cookie", "")),
         rooms_text=",".join(str(x) for x in data.get("room_ids", [])),
         thread_count_text=str(data.get("thread_count", DEFAULT_SESSIONS_PER_ROOM)),
         reconnect_delay_text=str(data.get("reconnect_delay_seconds", 8)),
         task_ids_text=",".join(str(x) for x in data.get("task_ids", [])),
-        task_query_interval_text=str(data.get("task_query_interval_seconds", 30)),
+        task_query_interval_text=interval,
         notify_urls_text=",".join(str(x) for x in data.get("notify_urls", [])),
         notify_on_task_complete=bool(data.get("notify_on_task_complete", True)),
         verbose=bool(data.get("verbose", False)),

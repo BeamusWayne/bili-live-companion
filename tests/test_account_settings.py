@@ -20,4 +20,14 @@ def test_account_settings_are_normalized_and_round_trip() -> None:
     assert settings is not None
     assert settings.thread_count == 100
     assert settings.concurrency_mode == "fixed"
+    assert settings.task_query_interval_seconds == 2
+    assert AccountSettings.from_mapping(settings.to_mapping()) == settings
+
+
+def test_explicit_task_query_intervals_survive_loading() -> None:
+    assert AccountSettings.from_mapping(
+        {"version": 1, "task_query_interval_seconds": 45}
+    ) == AccountSettings(task_query_interval_seconds=45)
+
+    settings = AccountSettings(task_query_interval_seconds=30)
     assert AccountSettings.from_mapping(settings.to_mapping()) == settings
