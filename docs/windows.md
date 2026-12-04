@@ -83,6 +83,4 @@ $env:QT_QPA_PLATFORM = 'offscreen'
 
 ## 联动测试版
 
-v0.1.1-beta.1 提供「下载回放 / 视频」入口、公开视频链接确认和平台进度确认提示。测试版独立 EXE 不替换 v0.1.0 稳定版发布；仍使用同一用户数据目录。
-
-本轮在 Windows 上通过 189 项桌面范围测试（按构建脚本排除 Linux 专用 server 测试），并完成独立 EXE 的离线 DPAPI、资源和窗口导航冒烟检查。未据此声称真实活动掉宝和领奖已完成在线验证。
+从 [v0.1.1-beta.2](https://github.com/BeamusWayne/bili-live-companion/releases/tag/v0.1.1-beta.2) 下载测试版 Windows x64 独立 EXE。测试版提供「下载回放 / 视频」入口和平台进度确认提示，与稳定版使用同一用户数据目录。

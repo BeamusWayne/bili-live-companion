@@ -1,4 +1,4 @@
-APP_VERSION = "v0.1.1-beta.1"
+APP_VERSION = "v0.1.1-beta.2"
 UPDATE_CHANNEL = "beta"
 REPOSITORY_URL = "https://github.com/BeamusWayne/bili-live-companion"
 LATEST_RELEASE_API = "https://api.github.com/repos/BeamusWayne/bili-live-companion/releases/latest"
